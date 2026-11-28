@@ -471,6 +471,24 @@ def _clean_item_name(name: str) -> str:
     return " ".join(out).strip() or re.sub(r"\s+", " ", name).strip() or raw
 
 
+def _shop_brand(shop: str) -> str:
+    """店名の最初の語(「JIGGYS SHOP(ジギーズショップ)」→「JIGGYS」)"""
+    s = re.split(r"[(（【\[]", shop or "")[0].strip()
+    return s.split()[0] if s.split() else ""
+
+
+def _make_item_names_unique(items: list[dict]):
+    """2026-11-29 品質: 短くした商品名が同じになり(「サマー カーディガン メンズ」が2つ)、
+    記事でどれがどれか分からなくなっていた。同じ名前の商品には店名を(　)で添える"""
+    counts = {}
+    for item in items:
+        counts[item["name"]] = counts.get(item["name"], 0) + 1
+    for item in items:
+        brand = _shop_brand(item.get("shop", ""))
+        if counts[item["name"]] > 1 and brand and brand not in item["name"]:
+            item["name"] = f"{item['name']}({brand})"
+
+
 def _pick_same_type_items(keyword: str, items: list[dict], used: set, required_word: str = "") -> list[dict]:
     """同じ種類の商品だけを比較できるよう、商品名にキーワードを含む高評価の商品を選ぶ。
     同じ店の商品は1件まで(実質同じ物が3つ並ぶのを防ぐ)。"""
@@ -538,8 +556,9 @@ def build_product_article(genre: dict, posted: list[dict], state: dict) -> dict 
         item["name"] = _clean_item_name(item["name"])
         if len(item["name"]) > 40:
             item["name"] = item["name"][:40] + "…"
+    _make_item_names_unique(new_items)
 
-    topic = f"{keyword}のおすすめ{len(new_items)}選と選び方"
+    topic =f"{keyword}のおすすめ{len(new_items)}選と選び方"
     avoid = _titles_for_genre(posted, genre["id"])
     raw = ai_writer.generate_product_article(genre["label"], topic, new_items, avoid, search_keyword=keyword)
     if raw is None:
