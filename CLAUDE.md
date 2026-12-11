@@ -92,3 +92,4 @@
 
 - **商品名の切れ端を除く(2026-11-28、見回りタスク)**: 11-27の記事に『「スティック型も使用できるふとん圧縮袋4枚」「別売』『《 》キャップ付き★キッチンバサミ 分解』が出た。`content_pipeline.py` の `_clean_item_name` が「別売」などの注記・空のかっこ・★などの記号を除き、かぎかっこは外して中身だけ残す。公開済みの2記事も直した。
 - **商品名がかぶったら店名を添える(2026-11-29、見回りタスク)**: 11-28の記事で短くした商品名が2つとも「サマー カーディガン メンズ」になった。`content_pipeline.py` の `_make_item_names_unique` が、同じ名前の商品に店名の最初の語を(　)で付ける。
+- **GitHubのログイン切れを画面で知らせる(2026-12-10)**: 12-10からGitHub CLI(`C:\Users\naoya\tools\gh\bin\gh.exe`)の鍵が無効になり、記事がパソコンには出来ているのにネットに出ていなかった(`site_log.txt` の「git pushに失敗」)。`generate_and_publish.py` の `alert_github_login` が1日1回画面で知らせる。直し方: ユーザーが `gh auth login -h github.com` で本人ログイン → `git push` でたまった記事もまとめて出る。`swing_practice` も同じ鍵を使う。
