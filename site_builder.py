@@ -6,6 +6,7 @@ GitHub Pagesなど静的ホスティングにそのまま置ける docs/ フォ�
 
 import json
 import os
+import re
 from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -45,12 +46,45 @@ def _canonical(path: str) -> str:
     return f"{SITE_BASE_URL}/{path}" if SITE_BASE_URL else ""
 
 
+# 題名の似かたを見るときに外す、どの記事にも出る言葉
+_RELATED_STOPWORDS = re.compile(
+    r"おすすめ|比較|選び方|レビュー|ガイド|人気|アイテム|徹底|まとめ|方法|対策|コツ|理由|原因|手順|確認|ポイント|正しい|[0-9０-９]+選|便利|生活雑貨|使い方"
+)
+# この日から商品記事は「1記事=1種類」。それより前は無関係な商品が混ざっているので後回しにする
+_FOCUSED_PRODUCT_SINCE = "2026-11-07"
+
+
+def _title_pieces(article: dict) -> set[str]:
+    """題名を2文字ずつに分ける(ひらがなだけの組は意味を持たないので外す)"""
+    title = _RELATED_STOPWORDS.sub(" ", article["title"])
+    pieces = set()
+    for word in re.findall(r"[A-Za-z]{2,}|[ァ-ヶー]+|[一-龠々]+", title):
+        if word.isascii() or len(word) == 1:
+            pieces.add(word.lower())
+        else:
+            pieces.update(word[i : i + 2] for i in range(len(word) - 1))
+    return pieces
+
+
 def _related_articles(article: dict, all_articles: list[dict], max_items: int = 3) -> list[dict]:
-    """同じジャンルの他の記事を新しい順に返す(なければ他ジャンルの新着で埋める)"""
+    """同じジャンルの記事を、題名の近い順(同点なら新しい順)に返す。商品記事を必ず1本は入れる。
+
+    2026-12-18: 以前は新しい順の3本だけだったので、商品記事が増えない時期は
+    情報記事から商品記事(収益の出るページ)への道が無くなっていた。
+    """
     others = [a for a in all_articles if a["slug"] != article["slug"]]
-    same_genre = [a for a in others if a.get("genre_id") == article.get("genre_id")]
-    same_genre.sort(key=lambda a: a["published_at"], reverse=True)
+    mine = _title_pieces(article)
+
+    def rank(a: dict):
+        focused = a.get("type") != "product" or a["published_at"] >= _FOCUSED_PRODUCT_SINCE
+        return (focused, len(mine & _title_pieces(a)), a["published_at"])
+
+    same_genre = sorted((a for a in others if a.get("genre_id") == article.get("genre_id")), key=rank, reverse=True)
     result = same_genre[:max_items]
+    if not any(a.get("type") == "product" for a in result):
+        product = next((a for a in same_genre if a.get("type") == "product"), None)
+        if product:
+            result = result[: max_items - 1] + [product]
     if len(result) < max_items:
         rest = [a for a in others if a not in result]
         rest.sort(key=lambda a: a["published_at"], reverse=True)
