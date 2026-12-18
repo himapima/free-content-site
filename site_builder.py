@@ -106,12 +106,26 @@ def _article_json_ld(article: dict) -> str:
     return json.dumps(data, ensure_ascii=False)
 
 
+# 2026-12-19 クエン酸や塩素系の洗剤が出てくる掃除の記事に、混ぜると危険な組み合わせの注意が無かったため自動で付ける
+_CHLORINE_RISK = re.compile(r"クエン酸|お酢|カビ取り剤|塩素系|ハイター|次亜塩素酸|(?<!酸素系)(?<!酸素系の)漂白剤")
+_CLEANING_GENRES = {"kitchen", "lifestyle", "fashion"}
+
+
+def _needs_chlorine_warning(article: dict) -> bool:
+    if article.get("type") != "info" or article.get("genre_id") not in _CLEANING_GENRES:
+        return False
+    text = article.get("intro", "") + article.get("conclusion", "") + "".join(
+        s.get("heading", "") + s.get("body", "") for s in article.get("sections", []))
+    return bool(_CHLORINE_RISK.search(text))
+
+
 def render_article(article: dict, all_articles: list[dict]):
     ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
     _refresh_nav(all_articles)
     html = _env.get_template("article.html").render(
         article=article,
         related=_related_articles(article, all_articles),
+        chlorine_warning=_needs_chlorine_warning(article),
         site_name=SITE_NAME,
         nav_categories=NAV_CATEGORIES,
         json_ld=_article_json_ld(article),

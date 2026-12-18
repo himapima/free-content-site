@@ -303,6 +303,8 @@ main { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
 .related { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border); }
 .related-title { font-family: var(--serif); font-weight: 800; font-size: 1.15rem; margin: 0 0 20px; }
 
+.safety-note { margin: 32px 0 0; padding: 14px 18px; border: 1px solid #d97706; border-left-width: 5px; border-radius: 8px; font-size: .95rem; line-height: 1.8; }
+
 /* Comments */
 .comments { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border); }
 .comments-title { font-family: var(--serif); font-weight: 800; font-size: 1.15rem; margin: 0 0 20px; }
