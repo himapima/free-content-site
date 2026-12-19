@@ -16,6 +16,7 @@ import json
 import os
 import re
 import subprocess
+from datetime import date
 from pathlib import Path
 from typing import Optional
 
@@ -136,6 +137,9 @@ def generate_info_article(genre_label: str, topic_hint: str, avoid_titles: list[
         "ブログ記事を書いてください。\n\n"
         "まず必ずWeb検索を使って、テーマに関する具体的な事実・最新情報を調べてから執筆してください"
         "(検索せずに一般知識だけで書くことは禁止です)。\n\n"
+        f"今日は{date.today():%Y年%m月%d日}です。検索で見つけた記事が古い場合があるため、制度・法律・発売などの"
+        "日付は今日と比べ、すでに過ぎた予定を「見込みです」「予定です」と書かないこと。"
+        "施行済み・発売済みかどうかは検索で確かめ、確かめられなければ書かないこと。\n\n"
         f"【文体・構成のルール】\n{ARTICLE_TONE_GUIDE}\n"
         "- 商品名やアフィリエイトリンクは含めない(情報系の記事のため)\n\n"
         f"【これまでに書いた記事タイトル(重複を避ける)】\n{avoid}\n\n"
