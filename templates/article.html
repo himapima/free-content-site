@@ -8,7 +8,7 @@
   <img class="article-hero-image" src="../images/{{ article.slug }}.png" alt="{{ article.title }}">
 
   {% if article.type == "product" %}
-  <p class="pr-disclosure">※本記事には商品プロモーション(アフィリエイト広告)を含みます【PR】</p>
+  <p class="pr-disclosure">※本記事には商品プロモーション(アフィリエイト広告)を含みます【PR】<br>※記事の中の価格・レビューは{{ article.published_at[:10] | replace("-", "/") }}時点のものです。今の価格は楽天市場のページでご確認ください。</p>
   {% endif %}
 
   <p class="intro">{{ article.intro }}</p>
