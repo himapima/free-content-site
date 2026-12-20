@@ -10,6 +10,7 @@ youtube_jidoで発行済みのPEXELS_API_KEYを共有利用する。
 import json
 import os
 import random
+import re
 from pathlib import Path
 
 import requests
@@ -37,6 +38,13 @@ def _save_used_id(photo_id) -> None:
     USED_PHOTOS_FILE.write_text(json.dumps(sorted(used, key=str), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _matches_query(query: str, alt) -> bool:
+    """検索語(英語)のうち1語でも、写真の説明文に単語として出てくるか"""
+    words = set(re.findall(r"[a-z]{3,}", str(query).lower()))
+    alt_words = set(re.findall(r"[a-z]{3,}", str(alt or "").lower()))
+    return any(w == a or w + "s" == a or a + "s" == w for w in words for a in alt_words)
+
+
 def fetch_photo(query: str, dest_path: Path) -> bool:
     """queryに合う写真を候補から探し、他の記事でまだ使っていない1枚をdest_pathに保存する。
     同じジャンルのphoto_queryが固定のため、常に上位1件だけを取ると記事間で写真が重複する。
@@ -58,6 +66,9 @@ def fetch_photo(query: str, dest_path: Path) -> bool:
 
         used = _load_used_ids()
         candidates = [p for p in photos if p["id"] not in used] or photos
+        # 検索語が写真の説明文に1語も出てこない写真は別の物のことがある(2026-12-20、
+        # 洗濯機の記事に食器洗い機の写真が付いた)。1語でも合う写真があれば、合わない物は外す
+        candidates = [p for p in candidates if _matches_query(query, p.get("alt"))] or candidates
         # 後ろの候補ほど内容から外れるので、まだ使っていない上位6枚から選ぶ(2026-11-24)
         chosen = random.choice(candidates[:6])
 
