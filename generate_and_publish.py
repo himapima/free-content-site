@@ -55,12 +55,12 @@ def git_publish(slug: str):
         subprocess.run(["git", "add", "-A"], cwd=BASE_DIR, check=True, capture_output=True)
         result = subprocess.run(
             ["git", "commit", "-m", f"記事追加: {slug}"],
-            cwd=BASE_DIR, capture_output=True, text=True,
+            cwd=BASE_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         if result.returncode != 0 and "nothing to commit" not in result.stdout:
             log(f"  [警告] git commitに失敗しました: {result.stderr.strip()}")
             return
-        push = subprocess.run(["git", "push"], cwd=BASE_DIR, capture_output=True, text=True)
+        push = subprocess.run(["git", "push"], cwd=BASE_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if push.returncode != 0:
             log(f"  [警告] git pushに失敗しました: {push.stderr.strip()}")
             if "Authentication failed" in push.stderr or "Invalid username or token" in push.stderr:
