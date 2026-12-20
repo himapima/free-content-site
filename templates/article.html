@@ -30,10 +30,10 @@
     <p>{{ section.body }}</p>
     {% if article.type == "product" and section.item %}
     <div class="product-card">
-      {% if section.item.image %}<img src="{{ section.item.image }}" alt="{{ section.item.name }}" loading="lazy">{% endif %}
+      {% if section.item.image %}<img src="{{ section.item.image }}" alt="{{ section.item.name }}" loading="lazy" onerror="this.remove()">{% endif %}
       <div class="product-card-body">
         <p class="product-name">{{ section.item.name }}</p>
-        <p class="product-price">{{ "{:,}".format(section.item.price) }}円(税込)</p>
+        <p class="product-price">{{ "{:,}".format(section.item.price) }}円(税込)<span class="product-price-date">{{ article.published_at[:10] | replace("-", "/") }}時点</span></p>
         {% if section.item.review_count %}<p class="product-review">★{{ section.item.review_average }}<span class="product-review-count">({{ "{:,}".format(section.item.review_count) }}件)</span></p>{% endif %}
         {% if sold_out(section.item.url) %}
         <p class="product-soldout">この商品は、確認した時点で売り切れか販売終了でした。ほかの商品もあわせてご覧ください。</p>

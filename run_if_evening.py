@@ -107,7 +107,10 @@ def main():
 
     # 2026-12-20 公開済みの商品が売り切れていないか、毎日30件ずつ確かめて表示を直す(記事の公開とは別。失敗しても影響しない)
     try:
-        subprocess.run([sys.executable, str(BASE_DIR / "stock_check.py")], cwd=str(BASE_DIR), capture_output=True, timeout=900)
+        checked = subprocess.run([sys.executable, str(BASE_DIR / "stock_check.py")], cwd=str(BASE_DIR), capture_output=True, timeout=900)
+        if checked.returncode != 0:
+            lines = checked.stderr.decode("utf-8", "replace").strip().splitlines()
+            log(f"[在庫確認] 途中で止まりました(code={checked.returncode}): {lines[-1][:200] if lines else ''}")
     except (OSError, subprocess.SubprocessError) as e:
         log(f"[在庫確認] 実行できませんでした({type(e).__name__})")
 

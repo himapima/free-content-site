@@ -285,6 +285,7 @@ main { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
 .product-card-body { flex: 1; min-width: 180px; }
 .product-name { font-weight: 700; margin: 0 0 6px; line-height: 1.5; }
 .product-price { color: var(--accent); font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
+.product-price-date { margin-left: 6px; color: var(--text-muted); font-weight: 400; font-size: .76rem; }
 .product-review { font-size: .85rem; color: var(--text-muted); margin: 0 0 12px; }
 .product-review-count { margin-left: 2px; }
 .product-link {
