@@ -297,6 +297,7 @@ main { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
   font-size: .88rem;
   font-weight: 700;
 }
+.product-soldout { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, 0.14); font-size: 0.9rem; line-height: 1.6; }
 .product-link:hover { filter: brightness(1.08); }
 
 /* Related */

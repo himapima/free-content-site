@@ -35,7 +35,11 @@
         <p class="product-name">{{ section.item.name }}</p>
         <p class="product-price">{{ "{:,}".format(section.item.price) }}円(税込)</p>
         {% if section.item.review_count %}<p class="product-review">★{{ section.item.review_average }}<span class="product-review-count">({{ "{:,}".format(section.item.review_count) }}件)</span></p>{% endif %}
+        {% if sold_out(section.item.url) %}
+        <p class="product-soldout">この商品は、確認した時点で売り切れか販売終了でした。ほかの商品もあわせてご覧ください。</p>
+        {% else %}
         <a class="product-link" href="{{ section.item.url }}" rel="nofollow sponsored noopener" target="_blank">楽天市場でチェックする(PR)</a>
+        {% endif %}
       </div>
     </div>
     {% endif %}

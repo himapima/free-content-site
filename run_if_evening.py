@@ -105,6 +105,12 @@ def main():
     mark_run_today(today)
     log(f"完了。{success_count}/{POSTS_PER_RUN}件の記事を公開しました。本日分は使用済みにしています。")
 
+    # 2026-12-20 公開済みの商品が売り切れていないか、毎日30件ずつ確かめて表示を直す(記事の公開とは別。失敗しても影響しない)
+    try:
+        subprocess.run([sys.executable, str(BASE_DIR / "stock_check.py")], cwd=str(BASE_DIR), capture_output=True, timeout=900)
+    except (OSError, subprocess.SubprocessError) as e:
+        log(f"[在庫確認] 実行できませんでした({type(e).__name__})")
+
 
 if __name__ == "__main__":
     main()

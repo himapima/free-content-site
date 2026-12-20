@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from jinja2 import Environment, FileSystemLoader
 
 import content_pipeline
+import stock_check
 
 load_dotenv()
 
@@ -122,10 +123,12 @@ def _needs_chlorine_warning(article: dict) -> bool:
 def render_article(article: dict, all_articles: list[dict]):
     ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
     _refresh_nav(all_articles)
+    stock = stock_check.load_state()
     html = _env.get_template("article.html").render(
         article=article,
         related=_related_articles(article, all_articles),
         chlorine_warning=_needs_chlorine_warning(article),
+        sold_out=lambda url: stock_check.is_sold_out(url, stock),
         site_name=SITE_NAME,
         nav_categories=NAV_CATEGORIES,
         json_ld=_article_json_ld(article),
