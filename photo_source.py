@@ -38,9 +38,18 @@ def _save_used_id(photo_id) -> None:
     USED_PHOTOS_FILE.write_text(json.dumps(sorted(used, key=str), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+# 季節・場所・雰囲気だけの語。これだけの一致では主役が合っているか分からない
+# (2026-12-23、こたつの記事に「winter」だけ一致した焚き火の写真が付いた)
+GENERIC_WORDS = {
+    "winter", "summer", "spring", "autumn", "home", "house", "room", "indoor", "cozy", "warm",
+    "modern", "table", "japanese", "japan", "close", "white", "black", "person", "people", "hand", "hands",
+}
+
+
 def _matches_query(query: str, alt) -> bool:
     """検索語(英語)のうち1語でも、写真の説明文に単語として出てくるか"""
     words = set(re.findall(r"[a-z]{3,}", str(query).lower()))
+    words = (words - GENERIC_WORDS) or words
     alt_words = set(re.findall(r"[a-z]{3,}", str(alt or "").lower()))
     return any(w == a or w + "s" == a or a + "s" == w for w in words for a in alt_words)
 
@@ -68,7 +77,10 @@ def fetch_photo(query: str, dest_path: Path) -> bool:
         candidates = [p for p in photos if p["id"] not in used] or photos
         # 検索語が写真の説明文に1語も出てこない写真は別の物のことがある(2026-12-20、
         # 洗濯機の記事に食器洗い機の写真が付いた)。1語でも合う写真があれば、合わない物は外す
-        candidates = [p for p in candidates if _matches_query(query, p.get("alt"))] or candidates
+        # 1枚も合わなければ無関係な写真は使わず、ジャンルの写真か題名入りの画像に切り替える(2026-12-23)
+        candidates = [p for p in candidates if _matches_query(query, p.get("alt"))]
+        if not candidates:
+            return False
         # 後ろの候補ほど内容から外れるので、まだ使っていない上位6枚から選ぶ(2026-11-24)
         chosen = random.choice(candidates[:6])
 

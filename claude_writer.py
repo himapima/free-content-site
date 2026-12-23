@@ -42,6 +42,8 @@ ARTICLE_TONE_GUIDE = """\
 - 【参考情報】に書かれている事実だけを根拠にし、書かれていない効果・スペック・
   数値は絶対に作り出さない。検索で調べた内容以外の事実(具体的な統計値等)を
   でっち上げない。
+- 電気代・節約額などの計算は、前提(消費電力・単価・時間)を書き、1時間・1日・1か月の金額が
+  掛け算で合うか必ず確かめる。条件の違う出典の金額を1つの計算のように並べない。
 - 洗剤・薬剤を使う手順を書くときは、混ぜると危険な組み合わせ(塩素系と酸性など)や
   使えない素材の注意を必ず添える。
 """
@@ -52,7 +54,7 @@ ARTICLE_JSON_FORMAT = (
     ' "sections": [{"heading": "見出し", "body": "本文"}, ...],'
     ' "conclusion": "まとめ(100字程度)",'
     # 2026-11-24 ジャンル固定の検索語だと、イヤホンの記事にカメラの写真など無関係な写真になるため記事ごとに決める
-    ' "photo_query": "記事の主役の物・場所が写った写真を探す英語2〜4語(例: wireless earbuds charging case / condensation window)"}'
+    ' "photo_query": "記事の主役の物・場所が写った写真を探す英語2〜4語(例: wireless earbuds charging case / condensation window)。こたつのように海外の写真素材に無い物は、記事に出てくる別の物(例: electric plug wall outlet)にする"}'
 )
 
 PRODUCT_ARTICLE_JSON_FORMAT = (
