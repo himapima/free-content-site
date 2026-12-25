@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from jinja2 import Environment, FileSystemLoader
 
 import content_pipeline
+import light_images
 import stock_check
 
 load_dotenv()
@@ -29,6 +30,7 @@ SITE_NAME = "暮らしと、ちょっといいもの。"
 SITE_TAGLINE = "実際のレビューをもとに、暮らしを少し良くするアイテムと知恵をお届けします。"
 
 _env = Environment(loader=FileSystemLoader(str(BASE_DIR / "templates")), autoescape=True)
+_env.globals["photo"] = light_images.light_image  # 画面に出す軽い写真(2026-12-26)
 
 ALL_CATEGORIES = [{"id": g["id"], "label": g["label"], "color": g["color"]} for g in content_pipeline.GENRES]
 # ナビに出すカテゴリー。ジャンルを新しく増やした直後はまだ記事が0本で、そのまま出すと
@@ -261,6 +263,7 @@ def render_static_pages():
 def build_site(posted: list[dict]):
     """全記事分のindex/カテゴリページ/sitemap/robotsを再生成する(新しい記事を1本作った後などに呼ぶ)"""
     _refresh_nav(posted)
+    light_images.refresh_all([a["slug"] for a in posted])
     render_index(posted)
     render_category_pages(posted)
     render_static_pages()

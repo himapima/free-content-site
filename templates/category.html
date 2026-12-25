@@ -11,7 +11,7 @@
   <li class="article-card">
     <a href="../articles/{{ a.slug }}.html">
       <div class="article-card-media">
-        <img src="../images/{{ a.slug }}.png" alt="{{ a.title }}" loading="lazy">
+        <img src="../images/{{ photo(a.slug) }}" alt="{{ a.title }}" loading="lazy">
         {% if a.type == "product" %}<span class="badge" style="background:{{ a.genre_color or '#374151' }}">PR</span>{% endif %}
       </div>
       <div class="article-card-body">

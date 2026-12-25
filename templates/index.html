@@ -8,7 +8,7 @@
 {% if featured %}
 <a class="featured-card" href="articles/{{ featured.slug }}.html">
   <div class="featured-media">
-    <img src="images/{{ featured.slug }}.png" alt="{{ featured.title }}" loading="lazy">
+    <img src="images/{{ photo(featured.slug, "hero") }}" alt="{{ featured.title }}" fetchpriority="high">
   </div>
   <div class="featured-body">
     <span class="badge" style="background:{{ featured.genre_color or '#374151' }}">{{ featured.genre_label }}{% if featured.type == "product" %} ・ PR{% endif %}</span>
@@ -24,7 +24,7 @@
   <li class="article-card">
     <a href="articles/{{ a.slug }}.html">
       <div class="article-card-media">
-        <img src="images/{{ a.slug }}.png" alt="{{ a.title }}" loading="lazy">
+        <img src="images/{{ photo(a.slug) }}" alt="{{ a.title }}" loading="lazy">
         <span class="badge" style="background:{{ a.genre_color or '#374151' }}">{{ a.genre_label }}{% if a.type == "product" %} ・ PR{% endif %}</span>
       </div>
       <div class="article-card-body">
