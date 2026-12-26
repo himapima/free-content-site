@@ -43,6 +43,8 @@ def _save_used_id(photo_id) -> None:
 GENERIC_WORDS = {
     "winter", "summer", "spring", "autumn", "home", "house", "room", "indoor", "cozy", "warm",
     "modern", "table", "japanese", "japan", "close", "white", "black", "person", "people", "hand", "hands",
+    # 色と水だけの一致も数えない(2026-12-26、デニムの記事に「water」だけ一致したこぶしの写真が付いた)
+    "water", "blue", "red", "green", "yellow", "gray", "grey", "brown", "color", "colour",
 }
 
 
