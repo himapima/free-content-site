@@ -27,7 +27,8 @@
   {% for section in article.sections %}
   <section id="{{ section.id }}">
     <h2>{{ section.heading }}</h2>
-    <p>{{ section.body }}</p>
+    <p>{{ section.body }}</p>{% for link in section.links or [] %}
+    <p class="official-link">公式ページ: <a href="{{ link.url }}" rel="noopener" target="_blank">{{ link.label }}</a></p>{% endfor %}
     {% if article.type == "product" and section.item %}
     <div class="product-card">
       {% if section.item.image %}<img src="{{ section.item.image }}" alt="{{ section.item.name }}" loading="lazy" onerror="this.remove()">{% endif %}
