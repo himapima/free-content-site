@@ -5,7 +5,8 @@
   <h1 class="article-title">{{ article.title }}</h1>
   <p class="published-at">{{ article.published_at[:10] }}</p>
 
-  <img class="article-hero-image" src="../images/{{ photo(article.slug, "hero") }}" alt="{{ article.title }}" fetchpriority="high">
+  <img class="article-hero-image" src="../images/{{ photo(article.slug, "hero") }}" alt="{{ article.title }}" fetchpriority="high">{% if article.photo_credit %}
+  <p class="published-at">写真: <a href="{{ article.photo_credit.url }}" rel="noopener" target="_blank">{{ article.photo_credit.label }}</a></p>{% endif %}
 
   {% if article.type == "product" %}
   <p class="pr-disclosure">※本記事には商品プロモーション(アフィリエイト広告)を含みます【PR】<br>※記事の中の価格・レビューは{{ article.published_at[:10] | replace("-", "/") }}時点のものです。今の価格は楽天市場のページでご確認ください。</p>
