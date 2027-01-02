@@ -48,6 +48,10 @@ GENERIC_WORDS = {
 }
 
 
+# 文字の書かれたカードや看板が主役の写真(2027-01-02、セーターの記事に「It's sweater weather」のカードの写真が付いた)
+TEXT_PHOTO = re.compile(r"\b(reading|saying|quote|lettering|inscription|typography|message|slogan)\b", re.I)
+
+
 def _match_count(query: str, alt) -> int:
     """検索語(英語)のうち何語が、写真の説明文に単語として出てくるか"""
     words = set(re.findall(r"[a-z]{3,}", str(query).lower()))
@@ -77,6 +81,7 @@ def fetch_photo(query: str, dest_path: Path) -> bool:
 
         used = _load_used_ids()
         candidates = [p for p in photos if p["id"] not in used] or photos
+        candidates = [p for p in candidates if not TEXT_PHOTO.search(p.get("alt") or "")] or candidates
         # 検索語が写真の説明文に1語も出てこない写真は別の物のことがある(2026-12-20、
         # 洗濯機の記事に食器洗い機の写真が付いた)。1語でも合う写真があれば、合わない物は外す
         # 1枚も合わなければ無関係な写真は使わず、ジャンルの写真か題名入りの画像に切り替える(2026-12-23)
