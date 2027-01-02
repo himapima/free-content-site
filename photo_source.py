@@ -48,12 +48,12 @@ GENERIC_WORDS = {
 }
 
 
-def _matches_query(query: str, alt) -> bool:
-    """検索語(英語)のうち1語でも、写真の説明文に単語として出てくるか"""
+def _match_count(query: str, alt) -> int:
+    """検索語(英語)のうち何語が、写真の説明文に単語として出てくるか"""
     words = set(re.findall(r"[a-z]{3,}", str(query).lower()))
     words = (words - GENERIC_WORDS) or words
     alt_words = set(re.findall(r"[a-z]{3,}", str(alt or "").lower()))
-    return any(w == a or w + "s" == a or a + "s" == w for w in words for a in alt_words)
+    return sum(any(w == a or w + "s" == a or a + "s" == w for a in alt_words) for w in words)
 
 
 def fetch_photo(query: str, dest_path: Path) -> bool:
@@ -80,9 +80,12 @@ def fetch_photo(query: str, dest_path: Path) -> bool:
         # 検索語が写真の説明文に1語も出てこない写真は別の物のことがある(2026-12-20、
         # 洗濯機の記事に食器洗い機の写真が付いた)。1語でも合う写真があれば、合わない物は外す
         # 1枚も合わなければ無関係な写真は使わず、ジャンルの写真か題名入りの画像に切り替える(2026-12-23)
-        candidates = [p for p in candidates if _matches_query(query, p.get("alt"))]
-        if not candidates:
+        # 合う語がいちばん多い写真だけを残す(2027-01-01、お餅の記事に「mochi」だけ一致した大福、
+        # 保存容器の検索に「containers」だけ一致した港のコンテナが候補に入っていた)
+        best = max(_match_count(query, p.get("alt")) for p in candidates)
+        if best == 0:
             return False
+        candidates = [p for p in candidates if _match_count(query, p.get("alt")) == best]
         # 後ろの候補ほど内容から外れるので、まだ使っていない上位6枚から選ぶ(2026-11-24)
         chosen = random.choice(candidates[:6])
 
