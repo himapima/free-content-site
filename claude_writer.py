@@ -119,10 +119,22 @@ def _parse_json(text: str) -> dict:
     if text.startswith("```"):
         text = re.sub(r"^```[a-zA-Z]*\n?", "", text)
         text = re.sub(r"\n?```$", "", text)
-    try:
-        return json.loads(text)
-    except (json.JSONDecodeError, ValueError):
-        return {}
+    # 2027-01-02: 前置きの一文や本文中の生の改行だけで記事を丸ごと捨てていたため、JSONの部分だけを取り出して読む
+    candidates = [text]
+    start, end = text.find("{"), text.rfind("}")
+    if 0 <= start < end:
+        candidates.append(text[start:end + 1])
+    error = ""
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate, strict=False)
+        except ValueError as e:
+            error = str(e)
+            continue
+        if isinstance(data, dict):
+            return data
+    print(f"  [警告] AIの返事を記事として読めませんでした({error}) 長さ{len(text)}字 冒頭: {text[:120]!r}")
+    return {}
 
 
 REQUIRED_KEYS = {"title", "meta_description", "intro", "sections", "conclusion"}
@@ -168,6 +180,7 @@ def generate_info_article(genre_label: str, topic_hint: str, avoid_titles: list[
         feedback = "" if attempt == 0 else (
             "\n\n前回の出力はJSON形式として不正でした。前置き・コードフェンスなしで、"
             "JSONオブジェクトだけを出力し直してください。"
+            "文章の中では半角の二重引用符を使わず「」を使ってください。"
         )
         text = _run_claude(prompt + feedback, allowed_tools="WebSearch")
         article = _parse_json(text)

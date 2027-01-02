@@ -496,6 +496,10 @@ def build_info_article(genre: dict, posted: list[dict], state: dict) -> dict | N
     raw = ai_writer.generate_info_article(genre["label"], topic, avoid)
     if raw is None:
         print("  [エラー] 記事生成に失敗しました")
+        # 2027-01-02: 失敗した題材が使用済みのまま残り、二度と記事にならなかったので戻す
+        key = f"used_info_topics_{genre['id']}"
+        if topic in state.get(key, []):
+            state[key] = [t for t in state[key] if t != topic]
         return None
 
     _add_section_ids(raw["sections"])
